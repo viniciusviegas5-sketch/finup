@@ -25,7 +25,8 @@
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a100d);--surf:light-dark(#f1f6f3,#131c17);--line:light-dark(#dce6e0,#24322a);--ink:light-dark(#0e1a13,#e6f0ea);--mute:light-dark(#56685d,#93a69a);--g:light-dark(#0a7a4b,#40d597);--deep:light-dark(#0b3b29,#0f4632);--lime:#c9f26c;--red:light-dark(#d23a3a,#ff7d70);--blue:light-dark(#1d5fd6,#7fa8ff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html,body{height:100%;overflow:hidden}
+#scr{position:fixed;inset:0;overflow-y:auto;overflow-x:clip;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -256,7 +257,7 @@ body.fanon .fi{transform:translate(-50%,-50%) translate(var(--x),var(--y));opaci
 </style>
 </head>
 <body>
-<main class="app">
+<div id="scr"><main class="app">
   <div class="top">
     <div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#0b3b29"/><path d="M7 21l6-6 4 4 8-8" stroke="#c9f26c" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 11h6v6" stroke="#c9f26c" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>FinUp</div>
     <span style="display:flex;align-items:center;gap:10px"><span class="mute small" id="sync">Carregando…</span><button class="btn pri" id="install" hidden style="min-height:38px;padding:0 12px">Instalar</button></span>
@@ -326,7 +327,7 @@ body.fanon .fi{transform:translate(-50%,-50%) translate(var(--x),var(--y));opaci
     </div>
     <p class="mute small" style="text-align:center;margin:18px 0 4px">FinUp · feito para anotar sem complicar</p>
   </section>
-</main>
+</main></div>
 
 <div class="fanov" id="fanov"></div>
 <div class="fan" id="fan" aria-hidden="true">
@@ -566,7 +567,7 @@ function renderSettings(){
 
 /* ---------- views ---------- */
 const VIEWS=['inicio','lancamentos','relatorios','ajustes'];
-function go(){view=location.hash.slice(1);if(!VIEWS.includes(view))view='inicio';for(const v of VIEWS)$('#v-'+v).hidden=v!==view;document.querySelectorAll('.nav a').forEach(a=>{if(a.dataset.v===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});render();scrollTo(0,0)}
+function go(){view=location.hash.slice(1);if(!VIEWS.includes(view))view='inicio';for(const v of VIEWS)$('#v-'+v).hidden=v!==view;document.querySelectorAll('.nav a').forEach(a=>{if(a.dataset.v===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});render();$('#scr').scrollTo(0,0)}
 addEventListener('hashchange',go);
 
 /* ---------- sheets ---------- */

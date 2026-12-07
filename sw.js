@@ -1,6 +1,6 @@
 // FinUp: guarda o app no aparelho para abrir sem internet.
 // A página sempre busca a versão nova quando há internet; a cópia guardada só é usada offline.
-const CACHE = 'finup-v7';
+const CACHE = 'finup-v8';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

@@ -231,6 +231,28 @@ body.fanon .fi{transform:translate(-50%,-50%) translate(var(--x),var(--y));opaci
 .live{min-height:24px;color:var(--mute);font-style:italic;margin:-4px 0 10px}
 [hidden]{display:none!important}
 @media(max-width:400px){.row3 b{font-size:15px}.bars .r{grid-template-columns:minmax(0,6em) minmax(0,1fr) auto}}
+
+.ahero{background:linear-gradient(135deg,var(--deep),color-mix(in srgb,var(--deep) 70%,var(--g)));color:#eaf6ef;border-radius:22px;padding:18px;margin-bottom:20px}
+.ahl{display:flex;align-items:center;gap:12px}.ahl b{display:block;font-size:19px}.ahl small{display:block;font-size:14px;opacity:.8;line-height:1.35}
+.alogo{width:48px;height:48px;border-radius:14px;background:var(--lime);color:#0b3b29;display:grid;place-items:center;flex:none}
+.astats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.astats div{background:#ffffff14;border-radius:14px;padding:10px 8px;text-align:center}.astats b{display:block;font-size:22px;font-weight:800;line-height:1.1}.astats span{font-size:12.5px;opacity:.8}
+.sgl{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:0 4px 8px}
+.sgroup{background:var(--surf);border-radius:18px;padding:0 14px;margin-bottom:22px}
+.srow{display:block;border-bottom:1px solid var(--line)}.sgroup>.srow:last-child{border-bottom:0}
+.srow summary,.sbtn{display:flex;align-items:center;gap:12px;min-height:64px;cursor:pointer;list-style:none}
+.srow summary::-webkit-details-marker{display:none}
+.sbtn{width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:0;text-align:left;color:inherit;font:inherit}
+.sic{width:38px;height:38px;border-radius:11px;background:var(--c);color:#fff;display:grid;place-items:center;flex:none}
+.st{flex:1;min-width:0}.st b{display:block;font-size:16px;font-weight:600}.st small{display:block;font-size:13.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chev{width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);margin:-4px 6px 0;flex:none;transition:transform .2s}
+.chev.r{transform:rotate(-45deg);margin:0 6px}
+.srow[open] .chev{transform:rotate(225deg);margin-top:6px}
+.sbody{padding:0 0 16px 50px}.sbody>p{margin:0 0 10px}
+.sbody .btn.wide,.btn.wide{width:100%;margin-top:8px}
+.sbody .fx{background:var(--bg);border-radius:12px;padding:8px 10px;margin-bottom:6px;border:0}
+.lrow .lp.over{color:var(--red);font-weight:700}
+@media (max-width:380px){.sbody{padding-left:0}}
 </style>
 </head>
 <body>
@@ -283,39 +305,26 @@ body.fanon .fi{transform:translate(-50%,-50%) translate(var(--x),var(--y));opaci
 
   <section id="v-ajustes" hidden>
     <h1>Ajustes</h1>
-    <div class="panel">
-      <h2>Orçamento mensal</h2>
-      <p class="mute small" style="margin:0 0 10px">O teto de gastos do mês. Aparece no cartão da tela inicial.</p>
-      <div style="display:flex;gap:8px"><input class="inp" id="budget" inputmode="decimal" placeholder="Ex.: 3.500"><button class="btn pri" id="savebud">Salvar</button></div>
+    <div class="ahero">
+      <div class="ahl"><span class="alogo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></span><span><b>Seu FinUp</b><small id="store"></small></span></div>
+      <div class="astats"><div><b id="a-n">0</b><span>lançamentos</span></div><div><b id="a-fx">0</b><span>fixos ativos</span></div><div><b id="a-g">0</b><span>metas</span></div></div>
     </div>
-    <div class="panel">
-      <div class="ph"><h2>Gastos e receitas fixos</h2><button class="link" id="addfix">Adicionar</button></div>
-      <p class="mute small" style="margin:0 0 6px">Entram sozinhos todo mês, no dia escolhido.</p>
-      <div id="fixlist"></div>
+
+    <p class="sgl">Seu dinheiro</p>
+    <div class="sgroup">
+      <details class="srow" name="aj"><summary><span class="sic" style="--c:#0a7a4b"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span><span class="st"><b>Orçamento mensal</b><small id="s-bud"></small></span><span class="chev"></span></summary><div class="sbody"><p class="mute small">O teto de gastos do mês. Aparece no cartão da tela inicial.</p><div style="display:flex;gap:8px"><input class="inp" id="budget" inputmode="decimal" placeholder="Ex.: 3.500" aria-label="Orçamento mensal"><button class="btn pri" id="savebud">Salvar</button></div></div></details>
+      <details class="srow" name="aj"><summary><span class="sic" style="--c:#7c3aed"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg></span><span class="st"><b>Gastos e receitas fixos</b><small id="s-fix"></small></span><span class="chev"></span></summary><div class="sbody"><p class="mute small">Entram sozinhos todo mês, no dia escolhido.</p><div id="fixlist"></div><button class="btn wide" id="addfix">+ Adicionar fixo</button></div></details>
+      <details class="srow" name="aj"><summary><span class="sic" style="--c:#1d5fd6"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg></span><span class="st"><b>Cartão de crédito</b><small id="s-cc"></small></span><span class="chev"></span></summary><div class="sbody"><p class="mute small">Com esses dias o FinUp coloca cada compra no crédito na fatura certa.</p><div class="grid2"><div class="field"><label for="cc-close">Fecha no dia</label><input class="inp" id="cc-close" inputmode="numeric" placeholder="Ex.: 28"></div><div class="field"><label for="cc-due">Vence no dia</label><input class="inp" id="cc-due" inputmode="numeric" placeholder="Ex.: 7"></div></div><button class="btn pri wide" id="savecc">Salvar cartão</button></div></details>
+      <details class="srow" name="aj"><summary><span class="sic" style="--c:#e0862a"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></span><span class="st"><b>Limite por categoria</b><small id="s-cat"></small></span><span class="chev"></span></summary><div class="sbody"><p class="mute small">Opcional. Nos relatórios, a categoria que passar do limite fica marcada em vermelho.</p><div id="catbud"></div><button class="btn pri wide" id="savecat">Salvar limites</button></div></details>
     </div>
-    <div class="panel">
-      <h2>Cartão de crédito</h2>
-      <p class="mute small" style="margin:0 0 10px">Com esses dias o FinUp separa cada compra no crédito na fatura certa.</p>
-      <div class="grid2"><div class="field"><label for="cc-close">Fecha no dia</label><input class="inp" id="cc-close" inputmode="numeric" placeholder="Ex.: 28"></div><div class="field"><label for="cc-due">Vence no dia</label><input class="inp" id="cc-due" inputmode="numeric" placeholder="Ex.: 7"></div></div>
-      <button class="btn pri" id="savecc">Salvar cartão</button>
+
+    <p class="sgl">Seus dados</p>
+    <div class="sgroup">
+      <details class="srow" name="aj"><summary><span class="sic" style="--c:#0e9aa7"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="13" height="9" rx="1.5"/><path d="M1 16h15"/><rect x="17" y="8" width="6" height="12" rx="1.5"/></svg></span><span class="st"><b>Celular e computador</b><small id="s-sync"></small></span><span class="chev"></span></summary><div class="sbody"><p class="mute small" id="synchelp"></p><div class="grid2"><button class="btn pri" id="sendcode">Copiar código</button><button class="btn" id="getcode">Colar código</button><button class="btn" id="savefile">Salvar arquivo</button><button class="btn" id="openfile">Abrir arquivo</button></div><input type="file" id="bkfile" accept=".json,.txt,application/json,text/plain" hidden></div></details>
+      <button class="srow sbtn" id="csv"><span class="sic" style="--c:#4f46e5"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h8"/></svg></span><span class="st"><b>Exportar planilha</b><small>Baixa tudo em CSV, abre no Excel</small></span><span class="chev r"></span></button>
+      <button class="srow sbtn" id="wipe"><span class="sic" style="--c:#d23a3a"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></span><span class="st"><b style="color:var(--red)">Apagar tudo</b><small>Remove os dados deste aparelho</small></span><span class="chev r"></span></button>
     </div>
-    <div class="panel">
-      <h2>Limite por categoria</h2>
-      <p class="mute small" style="margin:0 0 10px">Opcional. Os relatórios marcam o limite em cada barra.</p>
-      <div id="catbud"></div>
-      <button class="btn pri" id="savecat" style="margin-top:6px">Salvar limites</button>
-    </div>
-    <div class="panel">
-      <h2>Seus dados</h2>
-      <p class="mute small" style="margin:0 0 10px" id="store"></p>
-      <div class="chips"><button class="btn" id="csv">Exportar planilha (CSV)</button><button class="btn dan" id="wipe">Apagar tudo</button></div>
-    </div>
-    <div class="panel">
-      <h2>Usar no celular e no computador</h2>
-      <p class="mute small" style="margin:0 0 10px" id="synchelp"></p>
-      <div class="chips"><button class="btn pri" id="sendcode">Copiar código</button><button class="btn" id="getcode">Colar código</button><button class="btn" id="savefile">Salvar arquivo</button><button class="btn" id="openfile">Abrir arquivo</button></div>
-      <input type="file" id="bkfile" accept=".json,.txt,application/json,text/plain" hidden>
-    </div>
+    <p class="mute small" style="text-align:center;margin:18px 0 4px">FinUp · feito para anotar sem complicar</p>
   </section>
 </main>
 
@@ -529,7 +538,7 @@ function renderReports(m,done){
   const R=78,C=2*Math.PI*R;let acc=0,g=`<circle cx="100" cy="100" r="${R}" fill="none" stroke="var(--surf)" stroke-width="30"/>`;
   if(tot)for(const[c,v]of rows){const len=v/tot*C,gap=rows.length>1?Math.min(2.5,len/3):0;g+=`<circle cx="100" cy="100" r="${R}" fill="none" stroke="${CAT[c]?.c||'#888'}" stroke-width="30" stroke-dasharray="${Math.max(len-gap,.1)} ${C}" stroke-dashoffset="${-acc}" transform="rotate(-90 100 100)"/>`;acc+=len}
   $('#donut').innerHTML=g;
-  $('#dleg').innerHTML=rows.length?rows.map(([c,v])=>`<button class="lrow" data-c="${esc(c)}"><span class="cd" style="background:${CAT[c]?.c||'#888'}"></span><span class="ln">${esc(CAT[c]?.n||c)}</span><span class="lp">${v/tot*100<1?'<1':(v/tot*100).toFixed(0)}%</span><span class="lv">${brl(v)}</span></button>`).join(''):`<div class="empty">Sem ${rtype==='out'?'despesas':'receitas'} em ${esc(mn)}.</div>`;
+  $('#dleg').innerHTML=rows.length?rows.map(([c,v])=>`<button class="lrow" data-c="${esc(c)}"><span class="cd" style="background:${CAT[c]?.c||'#888'}"></span><span class="ln">${esc(CAT[c]?.n||c)}</span>${rtype==='out'&&settings.cats[c]&&v>settings.cats[c]?`<span class="lp over" title="Limite ${brl(settings.cats[c])}">acima do limite</span>`:`<span class="lp">${v/tot*100<1?'<1':(v/tot*100).toFixed(0)}%</span>`}<span class="lv">${brl(v)}</span></button>`).join(''):`<div class="empty">Sem ${rtype==='out'?'despesas':'receitas'} em ${esc(mn)}.</div>`;
   const nk=nowK(),vals=[5,4,3,2,1,0].map(i=>shiftM(cur,-i)).map(k=>{const a=inMonth(k).filter(t=>k<nk||!isPlan(t));return[k,sum(a,'in'),sum(a,'out')]}),mx=Math.max(...vals.flatMap(v=>[v[1],v[2]]),1);
   $('#cols').innerHTML=vals.map(([k,i,o])=>{const nm=pd(k+'-01').toLocaleDateString('pt-BR',{month:'short'}).replace('.','');return `<div class="col${k===cur?' on':''}"><div class="cb"><i style="height:${i/mx*100}%;background:var(--g)" title="Entrou ${brl(i)}"></i><i style="height:${o/mx*100}%;background:var(--red)" title="Saiu ${brl(o)}"></i></div><span>${esc(nm.charAt(0).toUpperCase()+nm.slice(1))}</span></div>`}).join('');
   const wd=vals.filter(v=>v[1]||v[2]),c5=vals[5];
@@ -538,7 +547,15 @@ function renderReports(m,done){
 
 function renderSettings(){
   $('#fixlist').innerHTML=settings.fixed.length?settings.fixed.map(f=>`<div class="fx"><span><b>${esc(f.place||CAT[f.cat]?.n)}</b><div class="mute small">${f.type==='in'?'Receita':'Despesa'} · todo dia ${f.day}${f.method?' · '+esc(f.method):''}${f.end?' · até '+esc(mshort(f.end)):''}</div></span><span class="amt ${f.type}">${brl(f.amount)}</span><button class="link" data-stop="${esc(f.id)}" style="color:var(--red)" ${f.end?'hidden':''}>Parar</button></div>`).join(''):'<p class="mute small" style="margin:0">Nenhum ainda. Ex.: aluguel, internet, salário, academia.</p>';
-  $('#store').textContent=`${real().length} lançamentos e ${settings.fixed.length} fixos. `+(col?'Salvos na sua conta, só você vê.':'Salvos neste aparelho.');
+  $('#store').textContent=col?'Dados salvos na sua conta, só você vê':'Dados salvos neste aparelho';
+  const nfx=settings.fixed.filter(f=>!f.end).length,ncat=Object.keys(settings.cats).length;
+  $('#a-n').textContent=real().length;$('#a-fx').textContent=nfx;$('#a-g').textContent=settings.goals.length;
+  $('#s-bud').textContent=settings.budget?brl(settings.budget)+' por mês':'Não definido';
+  $('#s-fix').textContent=nfx?nfx+(nfx>1?' ativos':' ativo')+' · '+brl(settings.fixed.filter(f=>!f.end&&f.type==='out').reduce((s,f)=>s+f.amount,0))+' de gastos':'Nenhum ainda';
+  $('#s-cc').textContent=settings.card.close&&settings.card.due?`Fecha dia ${settings.card.close} · vence dia ${settings.card.due}`:'Não configurado';
+  $('#s-cat').textContent=ncat?ncat+(ncat>1?' categorias com limite':' categoria com limite'):'Nenhum limite';
+  $('#s-sync').textContent=col?'Automático pela sua conta':'Por código ou arquivo';
+
   $('#synchelp').textContent=col?'':'Seus dados ficam salvos só neste aparelho. Para usar no celular e no computador: toque em Copiar código, mande para você mesmo pelo WhatsApp ou e-mail e, no outro aparelho, toque em Colar código. Repita quando quiser atualizar; nada fica duplicado.';
   refreshCode();
   if(document.activeElement?.closest('#v-ajustes'))return;

@@ -115,6 +115,25 @@ h2{font-size:18px;margin:0 0 10px;font-weight:700}
 .goal .tr{height:10px}.goal .tr i{background:var(--g)}
 .dfig{position:relative;height:180px}.dfig>svg{position:absolute;inset:0;width:100%;height:100%}
 svg text{font:13px Figtree,system-ui,sans-serif;fill:var(--mute)}
+.story{background:var(--surf);border-radius:18px;padding:18px;margin-bottom:14px}
+.story .lead{font-size:16px;color:var(--mute)}
+.story .big{font-size:clamp(30px,9vw,42px);font-weight:800;letter-spacing:-.03em;line-height:1.1;white-space:nowrap}
+.pill{display:inline-block;margin-top:10px;padding:5px 12px;border-radius:999px;font-weight:700;font-size:15px}
+.pill.ok{background:color-mix(in srgb,var(--g) 16%,transparent);color:var(--g)}
+.pill.bad{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}
+.story ul{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.story li{display:flex;gap:10px;font-size:16px}
+.story li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--g);margin-top:9px;flex:none}
+.story li.warn::before{background:var(--red)}
+.crow{padding:10px 0;border-bottom:1px solid var(--line)}
+.crow:last-child{border-bottom:0}
+.ct{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.ct b{font-weight:600}
+.cd{width:12px;height:12px;border-radius:4px;flex:none}
+.cv{margin-left:auto;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.crow .tr{height:10px}
+.cs{font-size:14px;color:var(--mute);margin-top:5px}
+.cs .over{color:var(--red);font-weight:600}
 .ai{white-space:pre-wrap;font-size:16px;margin-top:12px}
 .field{display:grid;gap:6px;margin-bottom:12px}
 .field label,.lbl{font-size:14px;font-weight:600;color:var(--mute)}
@@ -217,17 +236,17 @@ body.fanon .fi{transform:translate(-50%,-50%) translate(var(--x),var(--y));opaci
   </section>
 
   <section id="v-relatorios" hidden>
-    <h1 id="rtitle">Relatórios</h1>
-    <div class="kpis" id="kpis"></div>
+    <h1 id="rtitle">Resumo</h1>
+    <div class="story" id="rstory"></div>
     <div class="panel" id="aipanel">
       <h2>Pergunte ao FinUp</h2>
       <form class="quick" id="askf" style="margin:0 0 10px"><input id="askq" autocomplete="off" placeholder="Quanto gastei com Uber em 3 meses?" aria-label="Sua pergunta"><button class="btn pri" id="askb">Perguntar</button></form>
       <div class="chips"><button class="chip" data-ask="Faça uma análise do meu mês e me dê 2 ações concretas para economizar, com valores.">Analisar o mês</button><button class="chip" data-ask="Quanto já tenho comprometido nos próximos 3 meses com parcelas e gastos fixos?">Comprometido</button><button class="chip" data-ask="Em qual categoria eu mais aumentei os gastos em relação ao mês passado?">O que aumentou?</button></div>
       <div class="ai" id="aiout"></div>
     </div>
-    <div class="panel"><h2>Por categoria</h2><div class="bars" id="cbars"></div></div>
-    <div class="panel"><h2>Gasto por dia</h2><div class="dfig"><svg id="daily"></svg></div></div>
-    <div class="panel"><h2>Últimos 6 meses</h2><div class="bars" id="mbars"></div><p class="mute small" style="margin:8px 0 0">Verde: entrou. Vermelho: saiu.</p></div>
+    <div class="panel"><h2>Para onde foi o dinheiro</h2><div id="rcats"></div></div>
+    <div class="panel"><h2>Maiores gastos</h2><div id="rtop"></div></div>
+    <div class="panel"><h2>Mês a mês</h2><p class="mute small" style="margin:-4px 0 8px">Quanto saiu e quanto sobrou em cada mês.</p><div class="bars" id="rmonths"></div></div>
   </section>
 
   <section id="v-ajustes" hidden>
@@ -488,31 +507,35 @@ function renderGoals(){
 }
 
 function renderReports(m,done,out,pOut){
-  $('#rtitle').textContent='Relatórios de '+mname(cur).split(' ')[0];
-  const nk=nowK(),dim=dimOf(cur),days=cur===nk?new Date().getDate():cur<nk?dim:1;
-  const prev=inMonth(shiftM(cur,-1)),pout=sum(prev,'out'),ch=pout?(out-pout)/pout*100:null;
-  /* previsão: o que já saiu + fixos e parcelas que faltam + média diária só dos gastos do dia a dia nos dias que restam */
+  const nk=nowK(),dim=dimOf(cur),days=cur===nk?new Date().getDate():cur<nk?dim:1,mn=mname(cur).split(' ')[0],prevK=shiftM(cur,-1),pmn=mname(prevK).split(' ')[0];
+  $('#rtitle').textContent='Resumo de '+mn;
+  const inc=sum(done,'in'),left=r2(inc-out),prev=inMonth(prevK).filter(t=>!isPlan(t)),pout=sum(prev,'out'),bud=+settings.budget||0;
   const monthly=['moradia','assinaturas','educacao'],varOut=sum(done.filter(t=>!t.virt&&!t.recOf&&!t.grp&&!monthly.includes(t.cat)),'out');
-  const proj=cur<nk?out:cur>nk?pOut:r2(out+pOut+varOut/days*(dim-days)),bud=+settings.budget||0;
-  const projSub=cur<nk?'mês encerrado':bud?(proj>bud?`passa do teto em ${brl(proj-bud)}`:`sobram ${brl(bud-proj)} do teto`):'se continuar gastando assim';
-  $('#kpis').innerHTML=[['Total gasto',brl(out),ch===null?'sem mês anterior':`${ch>0?'+':''}${ch.toFixed(0)}% vs mês anterior`],['Média por dia',brl(out/days),`em ${days} ${days>1?'dias':'dia'}`],[cur<nk?'Total do mês':'Previsão até o fim do mês',brl(proj),projSub]].map(([a,b,c])=>`<div class="kpi"><span>${a}</span><b>${b}</b><span>${esc(c)}</span></div>`).join('');
+  const proj=r2(out+pOut+varOut/days*(dim-days));
+  const tips=[];
+  if(cur>nk){$('#rstory').innerHTML=`<div class="lead">${esc(mn.charAt(0).toUpperCase()+mn.slice(1))} ainda não começou.</div><div class="big">${brl(pOut)}</div><div class="lead">já previstos em gastos fixos e parcelas.</div>`}
+  else if(!out&&!inc){$('#rstory').innerHTML=`<div class="lead">Nenhum lançamento em ${esc(mn)} ainda.</div><div class="lead" style="margin-top:6px">Toque no + lá embaixo para registrar o primeiro.</div>`}
+  else{
+    const pcmp=cur===nk?sum(prev.filter(t=>+t.date.slice(8)<=days),'out'):pout;if(pcmp){const d=r2(out-pcmp);if(Math.abs(d)>=1)tips.push([d>0?'warn':'',`Você gastou ${brl(Math.abs(d))} a ${d>0?'mais':'menos'} que ${cur===nk?'no mesmo período de':'em'} ${pmn}.`])}
+    if(cur===nk){tips.push(['',`Se continuar assim, o mês deve fechar em cerca de ${brl(proj)} de gastos.`]);
+      if(bud)tips.push([proj>bud?'warn':'',proj>bud?`Isso passa do seu teto de ${brl(bud)} em ${brl(proj-bud)}.`:`Seu teto é ${brl(bud)}: devem sobrar ${brl(bud-proj)}.`])}
+    if(pOut&&cur===nk)tips.push(['',`Ainda vão sair ${brl(pOut)} em fixos e parcelas este mês.`]);
+    const byDay={};done.filter(t=>t.type==='out').forEach(t=>byDay[t.date]=(byDay[t.date]||0)+t.amount);const topD=Object.entries(byDay).sort((a,b)=>b[1]-a[1])[0];
+    if(topD&&Object.keys(byDay).length>1)tips.push(['',`O dia que você mais gastou foi ${dayLabel(topD[0]).toLowerCase()}: ${brl(topD[1])}.`]);
+    $('#rstory').innerHTML=`<div class="lead">Em ${esc(mn)} você gastou</div><div class="big">${brl(out)}</div><div class="lead">e recebeu ${brl(inc)}.</div><span class="pill ${left>=0?'ok':'bad'}">${left>=0?'Sobraram':'Faltaram'} ${brl(Math.abs(left))}</span>`+(tips.length?`<ul>${tips.map(([c,t])=>`<li class="${c}">${esc(t)}</li>`).join('')}</ul>`:'');
+  }
   const by={},pby={};done.filter(t=>t.type==='out').forEach(t=>by[t.cat]=(by[t.cat]||0)+t.amount);prev.filter(t=>t.type==='out').forEach(t=>pby[t.cat]=(pby[t.cat]||0)+t.amount);
-  const rows=Object.entries(by).sort((a,b)=>b[1]-a[1]),mx=Math.max(...rows.map(r=>Math.max(r[1],+settings.cats[r[0]]||0)),1);
-  $('#cbars').innerHTML=rows.length?rows.map(([c,v])=>{const lim=+settings.cats[c]||0,p=pby[c];const sub=lim?`${(v/lim*100).toFixed(0)}% do limite`:p?`${v>p?'+':'−'}${brl(Math.abs(v-p))} vs anterior`:`${(v/out*100).toFixed(0)}% do total`;return `<div class="r"><span>${esc(CAT[c]?.n||c)}</span><span class="tr"><i style="width:${v/mx*100}%;background:${lim&&v>lim?'var(--red)':CAT[c]?.c}"></i>${lim?`<b style="left:${lim/mx*100}%"></b>`:''}</span><span class="v">${brl(v)}<small>${esc(sub)}</small></span></div>`}).join(''):'<div class="empty">Sem despesas neste mês.</div>';
-  drawDaily();
-  const vals=[5,4,3,2,1,0].map(i=>shiftM(cur,-i)).map(k=>{const a=inMonth(k);return[k,sum(a,'in'),sum(a,'out')]}),mm=Math.max(...vals.flatMap(v=>[v[1],v[2]]),1);
-  $('#mbars').innerHTML=vals.map(([k,i,o])=>`<div class="r"><span style="text-transform:capitalize">${esc(mshort(k))}</span><span style="display:grid;gap:3px"><span class="tr" style="height:8px"><i style="width:${i/mm*100}%;background:var(--g)"></i></span><span class="tr" style="height:8px"><i style="width:${o/mm*100}%;background:var(--red)"></i></span></span><span class="v">${(i-o>=0?'+':'−')+brl(Math.abs(i-o))}<small>saldo</small></span></div>`).join('');
+  const rows=Object.entries(by).sort((a,b)=>b[1]-a[1]);
+  $('#rcats').innerHTML=rows.length?rows.map(([c,v])=>{const pct=out?v/out*100:0,lim=+settings.cats[c]||0,p=pby[c],col=CAT[c]?.c||'#888';
+    const sub=[`${pct<1?'menos de 1':pct.toFixed(0)}% dos gastos`];
+    if(lim)sub.push(v>lim?`<span class="over">passou ${brl(v-lim)} do limite de ${brl(lim)}</span>`:`sobram ${brl(lim-v)} do limite`);
+    else if(p)sub.push(`${brl(Math.abs(v-p))} a ${v>p?'mais':'menos'} que em ${esc(pmn)}`);
+    return `<div class="crow"><div class="ct"><span class="cd" style="background:${col}"></span><b>${esc(CAT[c]?.n||c)}</b><span class="cv">${brl(v)}</span></div><span class="tr"><i style="width:${Math.max(pct,1)}%;background:${lim&&v>lim?'var(--red)':col}"></i></span><div class="cs">${sub.join(' · ')}</div></div>`}).join(''):'<div class="empty">Sem gastos neste mês.</div>';
+  const top=done.filter(t=>t.type==='out').sort((a,b)=>b.amount-a.amount).slice(0,5);
+  $('#rtop').innerHTML=top.length?top.map(txRow).join(''):'<div class="empty">Sem gastos neste mês.</div>';
+  const vals=[5,4,3,2,1,0].map(i=>shiftM(cur,-i)).map(k=>{const a=inMonth(k).filter(t=>k<nk||!isPlan(t));return[k,sum(a,'in'),sum(a,'out')]}),mm=Math.max(...vals.map(v=>v[2]),1);
+  $('#rmonths').innerHTML=vals.filter(([k,i,o])=>o||i||k===cur).map(([k,i,o])=>{const l=r2(i-o),nm=pd(k+'-01').toLocaleDateString('pt-BR',{month:'short'}).replace('.','');return `<div class="r"${k===cur?' style="font-weight:700"':''}><span>${esc(nm.charAt(0).toUpperCase()+nm.slice(1))}${k===nk?' (atual)':''}</span><span class="tr" style="height:10px"><i style="width:${o/mm*100}%;background:${k===cur?'var(--g)':'color-mix(in srgb,var(--g) 45%,transparent)'}"></i></span><span class="v">${o||i?brl(o):'—'}<small style="color:${l<0?'var(--red)':'var(--g)'}">${o||i?(l>=0?'sobrou ':'faltou ')+brl(Math.abs(l)):''}</small></span></div>`}).join('');
 }
-function drawDaily(){
-  const s=$('#daily'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
-  const dim=dimOf(cur),d=Array(dim+1).fill(0);
-  inMonth(cur).filter(t=>t.type==='out'&&!isPlan(t)).forEach(t=>d[+t.date.slice(8)]+=t.amount);
-  const mx=Math.max(...d,1),pl=4,pr=4,pt=22,pb=22,bw=(W-pl-pr)/dim,top=d.indexOf(Math.max(...d));
-  let g='';for(let i=1;i<=dim;i++){const h=d[i]/mx*(H-pt-pb);g+=`<rect x="${pl+(i-1)*bw+1}" y="${H-pb-h}" width="${Math.max(bw-2,1)}" height="${d[i]?Math.max(h,2):0}" rx="2" fill="${i===top?'var(--red)':'color-mix(in srgb,var(--g) 70%,transparent)'}"/>`;if(i===1||i%(W<520?10:5)===0)g+=`<text x="${pl+(i-.5)*bw}" y="${H-4}" text-anchor="middle">${i}</text>`}
-  if(d[top]){const cx=pl+(top-.5)*bw;g+=`<text x="${Math.min(Math.max(cx,60),W-60)}" y="14" text-anchor="middle" style="fill:var(--ink);font-weight:600">dia ${top}: ${esc(brl(d[top]))}</text>`}
-  g+=`<line x1="${pl}" x2="${W-pr}" y1="${H-pb}" y2="${H-pb}" stroke="var(--line)"/>`;s.innerHTML=g;
-}
-const roDaily=new ResizeObserver(drawDaily);roDaily.observe($('#daily'));
 
 function renderSettings(){
   $('#fixlist').innerHTML=settings.fixed.length?settings.fixed.map(f=>`<div class="fx"><span><b>${esc(f.place||CAT[f.cat]?.n)}</b><div class="mute small">${f.type==='in'?'Receita':'Despesa'} · todo dia ${f.day}${f.method?' · '+esc(f.method):''}${f.end?' · até '+esc(mshort(f.end)):''}</div></span><span class="amt ${f.type}">${brl(f.amount)}</span><button class="link" data-stop="${esc(f.id)}" style="color:var(--red)" ${f.end?'hidden':''}>Parar</button></div>`).join(''):'<p class="mute small" style="margin:0">Nenhum ainda. Ex.: aluguel, internet, salário, academia.</p>';

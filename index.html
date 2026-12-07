@@ -768,7 +768,7 @@ if(dict){dict.onPartial(({text})=>{const l=$('#p-live');if(l)l.textContent=text}
 loadLocal();$('#sync').textContent='Salvo neste aparelho';
 go();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__rl){window.__rl=1;location.reload()}})}
 
 /* ---------- instalar ---------- */
 let installEv=null;
